@@ -28,5 +28,7 @@
   na stejné adrese jako Rozcestník. Aplikace převedena do `main`.
 - 28. 12. 2026 – Zveřejněno na <https://jakubpechoucek-glitch.github.io/car-log/>, dlaždice na Rozcestníku
   a karta v Dokumentaci vedou na aplikaci. Živá ukázka a přesměrování nepřihlášeného ověřeny.
-- **Další krok:** vyzkoušet přihlášení skutečným účtem na telefonu, pak nahrát historii (obě zálohy
-  jednoho auta najednou) a projít záznamy k ověření.
+- 28. 12. 2026 – Historie obou aut nahraná do databáze stejným převodem, jaký dělá aplikace; všechny záznamy
+  zkontrolované proti zkoušce nanečisto. K autům doplněné údaje z dokladů, pro které má aplikace pole.
+- **Další krok:** vyzkoušet přihlášení skutečným účtem na telefonu a projít záznamy k ověření
+  (hlavně překlep v ceně z léta 2024, zkresluje součty).
