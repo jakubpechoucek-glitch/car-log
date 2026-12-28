@@ -1,0 +1,4 @@
+# Importní soubory se skutečnými daty – nikdy do gitu
+import/
+*.csv
+*.xlsx

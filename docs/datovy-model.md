@@ -1,0 +1,97 @@
+# Datový model a výpočty
+
+Návrh, v databázi zatím nic nevzniklo. Tabulky budou ve stávajícím rodinném
+Supabase projektu s předponou `auto_`. Platí pro doporučené odpovědi v [`zadani.md`](zadani.md).
+
+## Tabulky
+
+Všechny mají `id uuid` (klíč) a `vytvoreno timestamptz`.
+
+### `auto_vozidla`
+
+| Sloupec | Typ | Poznámka |
+|---|---|---|
+| `nazev` | text | |
+| `spz` | text, null | nepovinné, jen v databázi |
+| `palivo` | text | `benzin` / `nafta` / `lpg` / `cng` / `elektro` |
+| `palivo2` | text, null | připraveno na druhé palivo |
+| `objem_nadrze` | numeric, null | l, kg nebo kWh podle paliva; slouží ke kontrole překlepů |
+| `pocatecni_km` | integer | stav při založení |
+| `mena` | text | předvyplní se do záznamů, výchozí `CZK` |
+| `aktivni` | boolean | `false` = archiv |
+
+### `auto_tankovani`
+
+| Sloupec | Typ | Poznámka |
+|---|---|---|
+| `vozidlo_id` | uuid → `auto_vozidla` | |
+| `datum` | date | |
+| `km` | integer | stav tachometru |
+| `palivo` | text | určuje i jednotku (l / kg / kWh) |
+| `mnozstvi` | numeric, > 0 | |
+| `cena_celkem` | numeric, ≥ 0 | cena za jednotku se dopočítá, neukládá se |
+| `mena`, `kurz` | text, numeric | kolik Kč stojí 1 jednotka měny v den záznamu; u CZK 1 |
+| `plna` | boolean | natankováno doplna |
+| `vynechane` | boolean | předchozí tankování v evidenci chybí |
+| `stanice`, `poznamka` | text, null | |
+| `zadal` | text | doplní databáze z přihlášení |
+| `zdroj`, `externi_id` | text | `rucne` / `import`; druhý import nevytvoří duplicity |
+
+### `auto_kategorie`
+
+`nazev`, `ikona`, `poradi`, `aktivni`. Použitá kategorie se nemaže, jen skryje.
+
+### `auto_naklady`
+
+`vozidlo_id`, `datum`, `km` (null), `kategorie_id`, `nazev`, `castka`, `mena`, `kurz`,
+`poznamka`, `zadal`, `zdroj`, `externi_id`.
+
+### `auto_pripominky`
+
+| Sloupec | Typ | Poznámka |
+|---|---|---|
+| `vozidlo_id` | uuid → `auto_vozidla` | |
+| `nazev` | text | |
+| `termin_datum` | date, null | aspoň jeden z termínů musí být vyplněný |
+| `termin_km` | integer, null | |
+| `opakovat_mesicu`, `opakovat_km` | integer, null | po „Hotovo“ se termín posune |
+| `predstih_dni`, `predstih_km` | integer | výchozí 30 dní a 1 000 km |
+| `hotovo` | date, null | u jednorázových |
+
+## Oprávnění (Row Level Security)
+
+- Na všech tabulkách zapnuté. Číst a zapisovat smí jen přihlášený člen rodiny
+  (`je_clen()`, stejně jako u ostatních rodinných aplikací).
+- Kdo záznam zadal, zapisuje databáze, z prohlížeče to nejde podvrhnout.
+- Vozidlo se záznamy nejde smazat, jen archivovat.
+- Indexy na `vozidlo_id` + `datum` u tankování a nákladů, na `kategorie_id` u nákladů.
+
+## Výpočty (`vypocty.js`)
+
+**Spotřeba** se počítá jen mezi dvěma tankováními doplna:
+
+> součet množství po předchozí plné nádrži až po tuto včetně ÷ ujeté km × 100
+
+Příklad pro test: plná při 10 000 km, 20 l bez dotankování doplna při 10 300 km,
+plná s 29 l při 10 700 km → 49 l na 700 km = **7,0 l/100 km**.
+
+- Částečné tankování vlastní spotřebu nemá, přičte se k další plné nádrži.
+- `vynechane = true` úsek přeruší: spotřeba se za něj nepočítá, náklady ano.
+- Průměr = všechno palivo ÷ všechny km uzavřených úseků, ne průměr z průměrů.
+- Úsek patří do měsíce, ve kterém skončil.
+
+**Cena za km** = náklady ÷ ujeté km za stejné období; zvlášť palivo a zvlášť všechno.
+**Souhrny v Kč** používají kurz uložený u záznamu, takže se zpětně nemění.
+**Připomínka podle km** se porovnává s nejvyšším známým stavem km ze všech záznamů auta.
+
+## Kurzy
+
+Kurz se předvyplní z tabulky `akc_kurzy` (denní kurzy ČNB, plní ji Akcie a ETF),
+použije se poslední kurz k datu záznamu. Měna, která v ní není (třeba PHP), se
+zatím zapíše ručně. Automatické doplnění se dořeší, pokud bude potřeba.
+
+## Import
+
+Zdrojový soubor zůstane jen lokálně ve složce `import/`, která je v `.gitignore`.
+Přesný formát exportu nemám ověřený, převod se napíše až podle skutečného souboru.
+Po importu se porovná počet záznamů, součet litrů, součet částek a poslední stav km.
