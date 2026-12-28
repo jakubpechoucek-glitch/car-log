@@ -31,4 +31,4 @@
 - 28. 12. 2026 – Historie obou aut nahraná do databáze stejným převodem, jaký dělá aplikace; všechny záznamy
   zkontrolované proti zkoušce nanečisto. K autům doplněné údaje z dokladů, pro které má aplikace pole.
 - **Další krok:** vyzkoušet přihlášení skutečným účtem na telefonu a projít záznamy k ověření
-  (hlavně překlep v ceně z léta 2024, zkresluje součty).
+  (Statistiky → K ověření). Překlep v ceně z léta 2024 je opravený.
