@@ -30,5 +30,9 @@
   a karta v Dokumentaci vedou na aplikaci. Živá ukázka a přesměrování nepřihlášeného ověřeny.
 - 28. 12. 2026 – Historie obou aut nahraná do databáze stejným převodem, jaký dělá aplikace; všechny záznamy
   zkontrolované proti zkoušce nanečisto. K autům doplněné údaje z dokladů, pro které má aplikace pole.
-- **Další krok:** vyzkoušet přihlášení skutečným účtem na telefonu a projít záznamy k ověření
-  (Statistiky → K ověření). Překlep v ceně z léta 2024 je opravený.
+- 28. 12. 2026 – Přihlášení skutečným účtem na telefonu funguje, obě auta se načetla. Překlep v ceně
+  z léta 2024 je opravený.
+- **Další krok:** zapsat na telefonu první skutečné tankování (ukládání pod skutečným účtem zatím
+  nevyzkoušené), přidat aplikaci na plochu a projít záznamy ve Statistiky → K ověření.
+- **Známá chyba mimo tento repozitář:** při výpadku signálu při startu hlásí společné přihlášení
+  (`rozcestnik/auth.js`) „Nemáte přístup“ místo „nejde se připojit“. Týká se všech rodinných webů.
