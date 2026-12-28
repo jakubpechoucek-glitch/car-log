@@ -3,7 +3,8 @@
 Rodinná webová aplikace na sledování provozu auta: tankování a spotřeba,
 servis a ostatní náklady, připomínky termínů.
 
-Stav: aplikace je napojená na rodinnou databázi a společné přihlášení, zatím ale není zveřejněná.
+Web: <https://jakubpechoucek-glitch.github.io/car-log/> (GitHub Pages z větve `main`, nasazení = push do `main`).
+Aplikace je napojená na rodinnou databázi a společné přihlášení.
 Ukázka se smyšlenými daty a bez přihlášení: `index.html?demo`.
 
 Bez `?demo` potřebuje na stejné adrese i Rozcestník (`/rozcestnik/auth.js` a `/rozcestnik/vendor/`).

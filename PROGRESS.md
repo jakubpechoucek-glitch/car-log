@@ -24,6 +24,7 @@
   místo „nejde se připojit“. Týká se všech rodinných webů.
 - 28. 12. 2026 – Rozhodnuto aplikaci zatím nezveřejňovat. Dlaždice „Připravuje se“ a karta v Dokumentaci
   jsou připravené v repozitáři `rozcestnik`, větev `vyvoj/dlazdice-car-log`.
-- **Čeká na rozhodnutí:** kde a kdy aplikace poběží. Doporučení: GitHub Pages, protože společné přihlášení
-  funguje jen na stejné adrese jako Rozcestník.
-- **Další krok:** po rozhodnutí o hostingu zveřejnění, odkaz na dlaždici a import historie.
+- 28. 12. 2026 – Rozhodnuto: GitHub Pages z větve `main`, protože společné přihlášení funguje jen
+  na stejné adrese jako Rozcestník. Aplikace převedena do `main`.
+- **Další krok:** zapnout GitHub Pages v nastavení repozitáře (Settings → Pages, větev `main`, složka `/ (root)`),
+  ověřit adresu, dát na Rozcestník dlaždici s odkazem a nahrát historii.
