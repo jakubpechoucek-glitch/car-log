@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Car-log</title>
+<meta name="description" content="Tankování, spotřeba, náklady a termíny rodinných aut.">
+<meta name="theme-color" content="#1c2b35">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikony/ikona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261228-1">
+</head>
+<body>
+<header id="hlavicka" class="pruh"></header>
+<main id="obsah"><p class="nacitam">Načítám…</p></main>
+<dialog id="okno" aria-labelledby="okno-nadpis"></dialog>
+<div id="zprava" role="status" aria-live="polite"></div>
+<noscript><p class="nacitam">Car-log potřebuje zapnutý JavaScript.</p></noscript>
+<script src="vypocty.js?v=20261228-1"></script>
+<script src="zaloha.js?v=20261228-1"></script>
+<script src="grafy.js?v=20261228-1"></script>
+<script src="uloziste.js?v=20261228-1"></script>
+<script src="demo.js?v=20261228-1"></script>
+<script src="app.js?v=20261228-1"></script>
+</body>
+</html>

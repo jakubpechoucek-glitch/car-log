@@ -110,6 +110,16 @@ uvozené řádkem `## …`, každý s vlastní hlavičkou.
   i vozidlo a druh záznamu.
 - Km `0` u nákladu a datum připomínky `2011-01-01` znamenají „nevyplněno“.
 - Spotřeba uložená v záloze slouží jen ke kontrole. Výpočet popsaný výše dává
-  u všech 49 porovnatelných záznamů stejný výsledek.
-- Úsek s nápadně nízkou spotřebou a dlouhou vzdáleností nejspíš znamená zapomenuté
-  tankování. Import takové úseky vypíše k potvrzení, sám je nemění.
+  u všech porovnatelných záznamů stejný výsledek.
+- Novější zálohy mají u data i čas (bere se jen den), u každého řádku `guid` (ten se použije
+  jako `externi_id`), palivo v kódu (stovky určují druh: 1 benzin, 2 nafta, 4 LPG, 5 CNG,
+  6 elektřina; na skutečné záloze ověřena jen nafta) a navíc oddíl `Category`, který se nepřevádí.
+- Stejný záznam má ve starší a novější záloze jiné číslo. Shoda se proto pozná podle dne
+  a km (u nákladu podle dne a částky). Díky tomu jde převést víc záloh téhož auta najednou
+  a opakovaný převod nic nezdvojí.
+- Příjmy a šablony z oddílu `Costs` se přeskočí a jejich počet se ukáže.
+
+**K ověření:** úsek pod 65 % nebo nad 140 % mediánu auta se nepočítá do průměrů a nabídne se
+k opravě. Nízký hned následovaný vysokým = nádrž mezi nimi nebyla plná; samotný nízký = chybí
+tankování; samotný vysoký = překlep. Cena za jednotku nad dvojnásobkem nebo pod polovinou
+mediánu = překlep v ceně. Aplikace nic nemění sama.

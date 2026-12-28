@@ -7,5 +7,12 @@
 - 28. 12. 2026 – Prohlédnuta záloha historie, formát popsán v `docs/datovy-model.md`,
   výpočet spotřeby sedí s hodnotami v záloze. Zatím se nic neimportovalo.
 - 28. 12. 2026 – Připraven návrh vzhledu (Přehled a Tankování, mobil i počítač, tmavý režim).
-- **Čeká na rozhodnutí:** schválení vzhledu; novější export historie, pokud existuje.
-- **Další krok:** výpočty s testy a aplikace v režimu `?demo`.
+- 28. 12. 2026 – Vzhled schválen. Hotová ukázka `?demo` se smyšlenými daty: všechny obrazovky,
+  formuláře, statistiky, připomínky, převod zálohy a export. Testy výpočtů, převodu
+  a proklikání v prohlížeči (mobil i počítač) prošly.
+- 28. 12. 2026 – Prohlédnut novější a úplný export historie. Převod na něm vyzkoušen jen lokálně,
+  spotřeba sedí u všech porovnatelných záznamů. Starší záloha obsahuje pár záznamů, které v nové
+  chybí, proto se převádějí obě dohromady.
+- Bez `?demo` aplikace zatím jen řekne, že databáze není zapojená.
+- **Další krok:** krok 4 v `docs/zadani.md`: tabulky a oprávnění v Supabase, databázová podoba
+  `uloziste.js`, přihlášení přes `auth.js`.
