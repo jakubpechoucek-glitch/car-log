@@ -1,7 +1,7 @@
 # Datový model a výpočty
 
 Návrh, v databázi zatím nic nevzniklo. Tabulky budou ve stávajícím rodinném
-Supabase projektu s předponou `auto_`. Platí pro doporučené odpovědi v [`zadani.md`](zadani.md).
+Supabase projektu s předponou `auto_`. Vychází z rozhodnutí v [`zadani.md`](zadani.md).
 
 ## Tabulky
 

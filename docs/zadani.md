@@ -1,6 +1,6 @@
 # Car-log – zadání
 
-Verze 1 (návrh k odsouhlasení), 28. 12. 2026.
+Verze 1, 28. 12. 2026. Rozhodnutí 1–6 odsouhlasena 28. 12. 2026.
 Globální pravidla: `CLAUDE-global.md` v repozitáři `rozcestnik`.
 Datový model a výpočty: [`datovy-model.md`](datovy-model.md).
 
@@ -77,12 +77,12 @@ s pravidly přístupu v databázi.
 - **Ceny paliv od ostatních řidičů.** Chybí komunita, která by je zapisovala.
   Zůstane vlastní historie cen podle stanic.
 
-## Otevřené otázky
+## Rozhodnuto
 
-| # | Otázka | Doporučení |
+| # | Otázka | Rozhodnutí |
 |---|---|---|
 | 1 | Kdo záznamy vidí a zapisuje? | Celá rodina společně, u záznamu je vidět, kdo ho zadal. |
-| 2 | Existuje historie k importu? | Ano, pokud ji máš: export CSV stačí poslat, import se připraví podle skutečného souboru. |
+| 2 | Existuje historie k importu? | Převede se, pokud existuje. Import se připraví podle skutečného souboru CSV (čeká na dodání). |
 | 3 | Jedna měna, nebo víc? | Víc měn, souhrny v Kč. Kurz se uloží k záznamu a jde přepsat. |
 | 4 | Je potřeba auto na dvě paliva? | V první verzi jedno palivo na auto (i elektřina v kWh). Databáze bude na druhé připravená. |
 | 5 | Mají být trasy přes GPS? | Vynechat. Případně později ruční kniha jízd (odkud, kam, km, účel). |
@@ -90,7 +90,7 @@ s pravidly přístupu v databázi.
 
 ## Postup
 
-1. Odsouhlasit otázky výše.
+1. ~~Odsouhlasit otázky výše.~~ Hotovo 28. 12. 2026.
 2. Návrh vzhledu: Přehled a formulář tankování, mobil i počítač.
 3. Výpočty s testy, aplikace v režimu `?demo`.
 4. Tabulky a oprávnění v Supabase, test přístupu člena a nečlena.
