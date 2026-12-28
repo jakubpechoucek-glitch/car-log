@@ -91,8 +91,8 @@ plná s 29 l při 10 700 km → 49 l na 700 km = **7,0 l/100 km**.
 ## Kurzy
 
 Kurz se předvyplní z tabulky `akc_kurzy` (denní kurzy ČNB, plní ji Akcie a ETF),
-použije se poslední kurz k datu záznamu. Měna, která v ní není (třeba PHP), se
-zatím zapíše ručně. Automatické doplnění se dořeší, pokud bude potřeba.
+použije se poslední kurz k datu záznamu, nejvýš 14 dní starý. Měna, která v ní není
+(třeba HUF), se zatím zapíše ručně. Automatické doplnění se dořeší, pokud bude potřeba.
 
 ## Import
 

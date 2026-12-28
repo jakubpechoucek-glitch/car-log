@@ -5,7 +5,7 @@
   const NAHLED = document.documentElement.hasAttribute("data-nahled");           // ukázka mimo GitHub Pages
   const DEMO = NAHLED || new URLSearchParams(location.search).has("demo");
   const OBRAZOVKY = { prehled: "Přehled", zaznamy: "Záznamy", statistiky: "Statistiky", pripominky: "Připomínky", nastaveni: "Nastavení" };
-  const PALIVA = { benzin: "Benzin", nafta: "Nafta", lpg: "LPG", cng: "CNG", elektro: "Elektřina" };
+  const PALIVA = { benzin: "Benzin", nafta: "Nafta", e85: "E85", lpg: "LPG", cng: "CNG", elektro: "Elektřina" };
   const MENY = ["CZK", "EUR", "PLN", "HUF", "USD", "GBP", "CHF"], ZNAK = { CZK: "Kč", EUR: "€", PLN: "zł", HUF: "Ft", USD: "$", GBP: "£", CHF: "CHF" };
   const MES = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
   const MES_V = ["lednu", "únoru", "březnu", "dubnu", "květnu", "červnu", "červenci", "srpnu", "září", "říjnu", "listopadu", "prosinci"];
@@ -38,7 +38,7 @@
 
   // ---------- Stav ----------
   let uloziste, data;
-  const S = { obrazovka: "prehled", autoId: null, druh: "vse", kat: "", hledat: "", limit: 60, rok: null, sloupec: null, zUvnitr: false };
+  const S = { obrazovka: "prehled", autoId: null, druh: "vse", kat: "", hledat: "", limit: 60, rok: null, sloupec: null, zUvnitr: false, zmen: 0 };
   const pamet = {                                                                   // drobnosti jen pro tento prohlížeč
     cti(k) { try { return JSON.parse(localStorage.getItem(`carlog-${k}${DEMO ? "-demo" : ""}`)); } catch (e) { return null; } },
     pis(k, h) { try { localStorage.setItem(`carlog-${k}${DEMO ? "-demo" : ""}`, JSON.stringify(h)); } catch (e) { /* soukromý režim */ } },
@@ -54,11 +54,13 @@
   function prepocti() {                                                             // co se používá na víc místech
     const t = moje("tankovani"); S.useky = V.useky(t); S.podleId = new Map(S.useky.map((u) => [u.id, u])); S.overit = Z.kOvereni(t);
   }
-  const uprav = async (tabulka, zaznam) => {
-    const r = await uloziste.uloz(tabulka, zaznam), i = data[tabulka].findIndex((x) => x.id === r.id);
+  const zapis = (tabulka, r) => {
+    const i = data[tabulka].findIndex((x) => x.id === r.id); S.zmen++;
     if (i >= 0) data[tabulka][i] = r; else data[tabulka].push(r);
     return r;
   };
+  const pridej = async (tabulka, zaznam) => zapis(tabulka, await uloziste.pridej(tabulka, zaznam));
+  const uprav = async (tabulka, zaznam) => zapis(tabulka, await uloziste.uprav(tabulka, zaznam));
 
   let casovac;
   function zprava(text, tlacitko, akce) {
@@ -68,12 +70,29 @@
     casovac = setTimeout(() => el.classList.remove("je"), tlacitko ? 9000 : 4500);
   }
 
+  // Proč se to nepovedlo, lidsky. Bez známého důvodu platí věta „jinak“.
+  const prihlaseniUrl = () => window.RodinaAuth.LOGIN_URL + "?next=" + encodeURIComponent(location.href);
+  const proc = (e, jinak) => ({
+    prihlaseni: "Přihlášení vypršelo, přihlas se znovu.", spojeni: "Nejde se připojit k databázi, zkus to znovu.", pristup: "Na tohle nemáš v databázi oprávnění.",
+    smazano: "Tenhle záznam mezitím někdo smazal.", odmitnuto: "Databáze to nepřijala, zkontroluj zadané hodnoty.",
+  })[e.duvod] || jinak;
+  function zpravaChyba(e, jinak) {
+    console.error(e);
+    if (e.duvod === "prihlaseni") zprava(proc(e), "Přihlásit", () => (location.href = prihlaseniUrl())); else zprava(proc(e, jinak));
+  }
+  function chybaVOkne(e, jinak, dodatek = "") {
+    console.error(e); const p = $("#chyba-ulozeni", okno);
+    p.innerHTML = esc(`${proc(e, jinak)} ${dodatek}`) + (e.duvod === "prihlaseni" ? ` <a href="${esc(prihlaseniUrl())}">Přihlásit</a>` : ""); p.hidden = false;
+  }
+
   // ---------- Hlavička ----------
+  const zpetNaRozcestnik = () => `<a class="domu" href="${NAHLED ? "https://jakubpechoucek-glitch.github.io" : ""}/rozcestnik/">${ik("zpet", 20)}Rozcestník</a>`;
+  const hlavickaBezAuta = () => `<div class="sirka"><div class="horni">${zpetNaRozcestnik()}</div>${DEMO ? `<p class="ukazka">Ukázka se smyšlenými údaji. Změny vydrží do zavření stránky.</p>` : ""}<div class="auto"><h1>Car-log</h1></div></div>`;
   function hlavicka() {
     const poTerminu = data.pripominky.filter((p) => p.vozidlo_id === S.autoId && V.stavPripominky(p, dnes(), stavKm()).stav === "po").length;
     const IKONY = { prehled: "dum", zaznamy: "seznam", statistiky: "graf", pripominky: "hodiny", nastaveni: "posuvniky" };
     return `<div class="sirka">
-      <div class="horni"><a class="domu" href="${NAHLED ? "https://jakubpechoucek-glitch.github.io" : ""}/rozcestnik/">${ik("zpet", 20)}Rozcestník</a>
+      <div class="horni">${zpetNaRozcestnik()}
         <a class="ozubeni" href="#nastaveni" aria-label="Nastavení">${ik("posuvniky")}</a>
         <nav aria-label="Hlavní">${Object.entries(OBRAZOVKY).map(([k, n]) => `<a href="#${k}" class="n-${k}" ${S.obrazovka === k ? 'aria-current="page"' : ""}>${ik(IKONY[k])}<span>${n}</span>${k === "pripominky" && poTerminu ? `<b class="odznak" aria-label="${poTerminu} po termínu">${poTerminu}</b>` : ""}</a>`).join("")}</nav></div>
       ${DEMO ? `<p class="ukazka">Ukázka se smyšlenými údaji. Změny vydrží do zavření stránky.</p>` : ""}
@@ -130,6 +149,9 @@
   const popisSloupce = (m, nazev) => `${nazev}: celkem ${kc(m.celkem)}, ${jeElektro() ? "elektřina" : "palivo"} ${kc(m.palivo)}, ostatní ${kc(m.ostatni)}${m.ujeto ? `, ${c(m.ujeto)} km` : ""}`;
 
   // ---------- Obrazovky ----------
+  const kartaPrevod = (trida = "") => karta("Převod ze zálohy", `<p>Vyber zálohy CSV z aplikace Fuelio (jeden soubor na auto, můžeš i víc najednou). Nejdřív uvidíš, co v nich je, teprve pak se uloží.</p>${DEMO ? `<p class="tlum">V ukázce soubor neopustí tohle zařízení a po zavření stránky zmizí.</p>` : ""}<label class="btn soubor">Vybrat zálohy<input type="file" id="soubor" accept=".csv,text/csv" multiple></label>`, "", trida);
+  const kartaPrihlaseni = (trida = "") => (DEMO ? "" : karta("Přihlášení", `<p>Zapisuješ jako <b>${esc(data.ja)}</b>. Záznamy vidí a upravuje celá rodina.</p><button type="button" class="btn" data-akce="odhlasit">Odhlásit</button>`, "", trida));
+  const bezAuta = () => karta("Začni autem", `<p>Přidej auto, které chceš sledovat. Pak do něj můžeš zapisovat tankování, náklady a termíny.</p><p><a class="btn hlavni-btn" href="#vozidlo">${ik("plus")}Přidat auto</a></p>`, "", "uzka") + kartaPrevod("uzka") + kartaPrihlaseni("uzka");
   const kresleni = {
     prehled() {
       const t = moje("tankovani"), n = moje("naklady");
@@ -191,8 +213,8 @@
     nastaveni() {
       const k = [...data.kategorie].sort((a, b) => a.poradi - b.poradi);
       return `<div class="mrizka-karet dve"><div>${karta("Auta", `<ul class="seznam">${data.vozidla.map((v) => `<li><a class="radek" href="#vozidlo-${v.id}"><span class="ikona">${ik("auto")}</span><span class="stred"><b>${esc(v.nazev)}</b><span>${PALIVA[v.palivo]}${v.aktivni ? "" : " · vyřazené"}</span></span><span class="castka"><span>Upravit</span></span></a></li>`).join("")}</ul>`, `<a class="btn maly" href="#vozidlo">+ Přidat</a>`)}
-        ${karta("Převod ze zálohy", `<p>Vyber zálohy CSV z aplikace Fuelio (jeden soubor na auto, můžeš i víc najednou). Nejdřív uvidíš, co v nich je, teprve pak se uloží.</p>${DEMO ? `<p class="tlum">V ukázce soubor neopustí tohle zařízení a po zavření stránky zmizí.</p>` : ""}<label class="btn soubor">Vybrat zálohy<input type="file" id="soubor" accept=".csv,text/csv" multiple></label>`)}
-        ${karta("Export", `<p>Všechna auta a záznamy v jedné tabulce, kterou otevřeš v Excelu.</p><button type="button" class="btn" data-akce="export">${NAHLED ? "Zkopírovat tabulku" : "Stáhnout CSV"}</button>`)}</div><div>${karta("Kategorie nákladů", `<ul class="seznam">${k.map((x) => `<li><a class="radek" href="#kategorie-${x.id}"><span class="ikona">${ik(x.ikona)}</span><span class="stred"><b>${esc(x.nazev)}</b>${x.aktivni ? "" : "<span>skrytá</span>"}</span><span class="castka"><span>Upravit</span></span></a></li>`).join("")}</ul>`, `<a class="btn maly" href="#kategorie">+ Přidat</a>`)}</div></div>`;
+        ${kartaPrevod()}
+        ${karta("Export", `<p>Všechna auta a záznamy v jedné tabulce, kterou otevřeš v Excelu.</p><button type="button" class="btn" data-akce="export">${NAHLED ? "Zkopírovat tabulku" : "Stáhnout CSV"}</button>`)}${kartaPrihlaseni()}</div><div>${karta("Kategorie nákladů", `<ul class="seznam">${k.map((x) => `<li><a class="radek" href="#kategorie-${x.id}"><span class="ikona">${ik(x.ikona)}</span><span class="stred"><b>${esc(x.nazev)}</b>${x.aktivni ? "" : "<span>skrytá</span>"}</span><span class="castka"><span>Upravit</span></span></a></li>`).join("")}</ul>`, `<a class="btn maly" href="#kategorie">+ Přidat</a>`)}</div></div>`;
     },
   };
 
@@ -217,6 +239,7 @@
 
   function kresli() {
     if (!data) return;
+    if (!auto()) { document.title = "Car-log"; $("#hlavicka").innerHTML = hlavickaBezAuta(); $("#obsah").innerHTML = bezAuta(); return; }
     prepocti();
     $("#hlavicka").innerHTML = hlavicka();
     $("#obsah").innerHTML = kresleni[S.obrazovka]();
@@ -242,6 +265,7 @@
   const datumZ = (id) => { const d = nutne(id, hodnota(id), "Vyber datum."); if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < "1980-01-01") throw chyba(id, "Zkontroluj datum."); return d; };
   const minuleDatum = (id) => { const d = datumZ(id); if (d > dnes()) throw chyba(id, "Datum je v budoucnosti."); return d; };
   const kurzZ = () => { const m = hodnota("mena") || "CZK"; if (m === "CZK") return { mena: m, kurz: 1 }; const k = V.cislo(hodnota("kurz")); if (!k || k <= 0) throw chyba("kurz", "Doplň kurz, kolik korun stojí 1 " + (ZNAK[m] || m) + "."); return { mena: m, kurz: k }; };
+  const volnyNazev = (n) => { if (data.kategorie.some((k) => k.id !== F.z.id && k.nazev.trim().toLowerCase() === n.toLowerCase())) throw chyba("nazev", "Taková kategorie už je."); return n; };
   const stanice = () => [...new Set(V.serad(moje("tankovani")).reverse().map((t) => t.stanice).filter(Boolean))].slice(0, 30);
   const smazatelne = { tankovani: ["tankovani", "Záznam smazán."], naklad: ["naklady", "Náklad smazán."], pripominka: ["pripominky", "Připomínka smazána."] };
 
@@ -254,9 +278,9 @@
   async function kurzNacti() {
     const m = hodnota("mena"), otevreny = F; if (m === "CZK") return kurzPrekresli();
     $("#kurz", okno).value = ""; kurzPrekresli();
-    let k = null; try { k = await uloziste.kurz(m, hodnota("datum")); } catch (e) { console.error(e); }
+    let k = null, rada = "Pro tuhle měnu a den kurz nemám, napiš ho ručně."; try { k = await uloziste.kurz(m, hodnota("datum")); } catch (e) { console.error(e); rada = "Kurz se nepodařilo načíst, napiš ho ručně."; }
     if (F !== otevreny || hodnota("mena") !== m || hodnota("kurz")) return;
-    if (k) $("#kurz", okno).value = doPole(k, 3); else ukazChybu("kurz", "Kurz se nepodařilo načíst, napiš ho ručně.");
+    if (k) $("#kurz", okno).value = doPole(k, 3); else ukazChybu("kurz", rada);
     kurzPrekresli(); ulozRozepsane();
   }
 
@@ -319,7 +343,7 @@
       async uloz() {
         const z = F.z, d = minuleDatum("datum"), kmT = V.km(hodnota("km")); if (kmT === null) throw chyba("km", "Zapiš celé kilometry.");
         const castka = nepovinneCislo("castka"), dalsi = V.dalsiTermin(z, d, kmT);
-        if (castka) await uprav("naklady", { vozidlo_id: S.autoId, datum: d, km: kmT, kategorie_id: hodnota("kategorie_id"), nazev: z.nazev, castka, mena: "CZK", kurz: 1, poznamka: null });
+        if (castka) await pridej("naklady", { id: F.noveId, vozidlo_id: S.autoId, datum: d, km: kmT, kategorie_id: hodnota("kategorie_id"), nazev: z.nazev, castka, mena: "CZK", kurz: 1, poznamka: null });
         await uprav("pripominky", dalsi ? { id: z.id, ...dalsi } : { id: z.id, hotovo: true });
         return dalsi ? "Hotovo, další termín je nastavený." : "Připomínka je splněná.";
       },
@@ -333,7 +357,7 @@
     kategorie: {
       nadpis: (z) => (z.id ? "Upravit kategorii" : "Nová kategorie"), pod: () => "", tabulka: "kategorie", novy: () => ({ ikona: "stitek", aktivni: true, poradi: Math.max(0, ...data.kategorie.map((k) => k.poradi)) + 1 }),
       telo: (z) => `${pole("nazev", "Název", z.nazev, { delka: 40 })}<fieldset><legend>Obrázek</legend><div class="volby">${["servis", "pneu", "stit", "silnice", "parkovani", "kapka", "palivo", "auto", "stitek"].map((x) => `<label><input type="radio" name="ikona" value="${x}" ${x === z.ikona ? "checked" : ""} aria-label="${x}"><span>${ik(x)}</span></label>`).join("")}</div></fieldset>${zatrzitko("aktivni", "Nabízet u nových nákladů", "skrytá zůstane u starších záznamů", z.aktivni)}`,
-      cti: () => ({ nazev: nutne("nazev", hodnota("nazev"), "Doplň název."), ikona: $("input[name=ikona]:checked", okno).value, aktivni: $("#aktivni", okno).checked, poradi: F.z.poradi }), po: () => "Kategorie uložena.",
+      cti: () => ({ nazev: volnyNazev(nutne("nazev", hodnota("nazev"), "Doplň název.")), ikona: $("input[name=ikona]:checked", okno).value, aktivni: $("#aktivni", okno).checked, poradi: F.z.poradi }), po: () => "Kategorie uložena.",
     },
   };
 
@@ -343,12 +367,13 @@
   }
   function otevriOkno(druh, id) {
     const o = okna[druh];
+    if (!auto() && druh !== "vozidlo") return false;
     if (druh === "auta") { F = null; okno.innerHTML = oknoAuta(); okno.className = "uzke"; if (!okno.open) okno.showModal(); return true; }
     let z = id ? data[o.tabulka].find((x) => x.id === id) : o.novy ? o.novy() : null;
     if (!z) return false;
     if (id && z.vozidlo_id && z.vozidlo_id !== S.autoId) { vyberAuto(z.vozidlo_id); kresli(); }
-    F = { druh, z, klic: location.hash };
-    const mazat = id && !o.bezMazani && (smazatelne[druh] || (druh === "vozidlo" && data.vozidla.length > 1 && !["tankovani", "naklady", "pripominky"].some((t) => data[t].some((x) => x.vozidlo_id === id))));
+    F = { druh, z, klic: location.hash, noveId: crypto.randomUUID() };
+    const mazat = id && !o.bezMazani && (smazatelne[druh] || (druh === "vozidlo" && !["tankovani", "naklady", "pripominky"].some((t) => data[t].some((x) => x.vozidlo_id === id))));
     const pod = o.pod(z);
     okno.className = o.vysledek ? "" : "uzke";
     okno.innerHTML = `<form novalidate data-druh="${druh}"><div class="okno-hlava"><div><h2 id="okno-nadpis" tabindex="-1" autofocus>${esc(o.nadpis(z))}</h2>${pod ? `<p>${esc(pod)}</p>` : ""}</div><button type="button" class="krizek" data-akce="zavri" aria-label="Zavřít">${ik("zavrit", 24)}</button></div>
@@ -364,14 +389,14 @@
   // Rozepsaný formulář přežije výpadek, omylem zavřené okno i zavřenou stránku
   function ulozRozepsane() {
     if (!F) return; const h = {}; for (const el of okno.querySelectorAll("input[name],select[name]")) { if (el.type === "radio") { if (el.checked) h[el.name] = el.value; } else h[el.name] = el.type === "checkbox" ? el.checked : el.value; }
-    const r = pamet.cti("rozepsane") || {}; r[klicRozepsane()] = { h, rucne: F.rucne, dop: F.dop }; pamet.pis("rozepsane", r);
+    const r = pamet.cti("rozepsane") || {}; r[klicRozepsane()] = { h, rucne: F.rucne, dop: F.dop, noveId: F.noveId }; pamet.pis("rozepsane", r);
   }
   const klicRozepsane = () => F.klic + "|" + (F.z.id ? "" : S.autoId);
   function smazRozepsane() { if (!F) return; const r = pamet.cti("rozepsane") || {}; delete r[klicRozepsane()]; pamet.pis("rozepsane", r); }
   function nactiRozepsane() {
     const r = (pamet.cti("rozepsane") || {})[klicRozepsane()]; if (!r) return;
     for (const el of okno.querySelectorAll("input[name],select[name]")) { const h = r.h[el.name]; if (h === undefined) continue; if (el.type === "radio") el.checked = el.value === h; else if (el.type === "checkbox") el.checked = h; else el.value = h; }
-    F.rucne = r.rucne; F.dop = r.dop; $("#rozepsane", okno).hidden = false;
+    F.rucne = r.rucne; F.dop = r.dop; F.noveId = r.noveId || F.noveId; $("#rozepsane", okno).hidden = false;
   }
 
   function prekresliFormular() {
@@ -407,19 +432,20 @@
     try {
       let text;
       if (o.uloz) text = await o.uloz();
-      else { const r = await uprav(o.tabulka, { ...(F.z.id ? { id: F.z.id } : {}), ...o.cti() }); text = o.po(r); }
+      else { const r = await (F.z.id ? uprav(o.tabulka, { id: F.z.id, ...o.cti() }) : pridej(o.tabulka, { id: F.noveId, ...o.cti() })); text = o.po(r); }
       smazRozepsane(); F = null; zavri(); kresli(); zprava(text);
     } catch (e) {
       if (e.pole) { const el = ukazChybu(e.pole, e.message); el?.focus(); el?.scrollIntoView({ block: "center" }); }
-      else { console.error(e); const p = $("#chyba-ulozeni", okno); p.textContent = "Uložení se nepovedlo, zkus to znovu. Co je napsané, zůstává."; p.hidden = false; }
+      else chybaVOkne(e, "Uložení se nepovedlo, zkus to znovu.", "Co je napsané, zůstává.");
     } finally { tl.disabled = false; }
   }
   async function smaz() {
     const { druh, z } = F, [tabulka, text] = smazatelne[druh] || ["vozidla", "Auto smazáno."];
-    try { await uloziste.smaz(tabulka, z.id); } catch (e) { console.error(e); return zprava("Smazání se nepovedlo, zkus to znovu."); }
-    data[tabulka] = data[tabulka].filter((x) => x.id !== z.id); if (tabulka === "vozidla" && S.autoId === z.id) vyberAuto(data.vozidla[0].id);
+    try { await uloziste.smaz(tabulka, z.id); } catch (e) { return zpravaChyba(e, "Smazání se nepovedlo, zkus to znovu."); }
+    S.zmen++;
+    data[tabulka] = data[tabulka].filter((x) => x.id !== z.id); if (tabulka === "vozidla" && S.autoId === z.id) vyberAuto(vychoziAuto());
     smazRozepsane(); F = null; zavri(); kresli();
-    zprava(text, "Vrátit zpět", async () => { try { await uprav(tabulka, z); kresli(); zprava("Vráceno."); } catch (e) { console.error(e); zprava("Vrácení se nepovedlo."); } });
+    zprava(text, "Vrátit zpět", async () => { try { await pridej(tabulka, z); if (!auto()) vyberAuto(vychoziAuto()); kresli(); zprava("Vráceno."); } catch (e) { zpravaChyba(e, "Vrácení se nepovedlo."); } });
   }
 
   // ---------- Převod záloh ----------
@@ -450,19 +476,20 @@
     try {
       for (const [i, p] of prevody.entries()) {
         const cil = $("#cil" + i, okno).value; if (cil === "-") continue;
-        const v = cil ? data.vozidla.find((x) => x.id === cil) : await uprav("vozidla", p.vozidlo);
+        const v = cil ? data.vozidla.find((x) => x.id === cil) : await pridej("vozidla", { id: (p.noveId ||= crypto.randomUUID()), ...p.vozidlo });
         $("#cil" + i, okno).add(new Option(v.nazev, v.id)); $("#cil" + i, okno).value = v.id;       // opakování po chybě nezaloží auto podruhé
         const kody = new Map();
-        for (const k of p.kategorie) if (p.naklady.some((x) => x.kodKategorie === k.kod)) kody.set(k.kod, (data.kategorie.find((x) => x.nazev.toLowerCase() === k.nazev.toLowerCase()) || (await uprav("kategorie", { ...okna.kategorie.novy(), nazev: k.nazev }))).id);
+        for (const k of p.kategorie) if (p.naklady.some((x) => x.kodKategorie === k.kod)) kody.set(k.kod, (data.kategorie.find((x) => x.nazev.toLowerCase() === k.nazev.toLowerCase()) || (await pridej("kategorie", { id: (k.noveId ||= crypto.randomUUID()), ...okna.kategorie.novy(), nazev: k.nazev }))).id);
         const nahradni = data.kategorie.find((k) => k.nazev === "Ostatní") || data.kategorie[0];
         const s = Z.slouceni(p, { tankovani: data.tankovani.filter((x) => x.vozidlo_id === v.id), naklady: data.naklady.filter((x) => x.vozidlo_id === v.id) });
-        data.tankovani.push(...(await uloziste.ulozVse("tankovani", s.tankovani.map(({ spotrebaVZaloze, ...x }) => ({ ...x, vozidlo_id: v.id })))));
-        data.naklady.push(...(await uloziste.ulozVse("naklady", s.naklady.map(({ kodKategorie, ...x }) => ({ ...x, vozidlo_id: v.id, kategorie_id: kody.get(kodKategorie) || nahradni.id })))));
+        data.tankovani.push(...(await uloziste.pridejVse("tankovani", s.tankovani.map(({ spotrebaVZaloze, ...x }) => ({ ...x, vozidlo_id: v.id })))));
+        data.naklady.push(...(await uloziste.pridejVse("naklady", s.naklady.map(({ kodKategorie, ...x }) => ({ ...x, vozidlo_id: v.id, kategorie_id: kody.get(kodKategorie) || nahradni.id })))));
         t += s.tankovani.length; n += s.naklady.length; preskoceno += s.duplicit; posledni = posledni || v.id;
       }
+      S.zmen++; try { data = await uloziste.nacti(); } catch (e) { console.error(e); }                 // jistota, že je vidět i to, co se uložilo napoprvé
       if (posledni) vyberAuto(posledni);
       prevody = null; okno.close(); location.hash = "#prehled"; kresli(); zprava(posledni ? `Převedeno: ${c(t)} tankování a ${pocet(n, "náklad", "náklady", "nákladů")}${preskoceno ? `, ${c(preskoceno)} už tu bylo` : ""}.` : "Nic se nepřevedlo.");
-    } catch (e) { console.error(e); const p = $("#chyba-ulozeni", okno); p.textContent = "Převod se nedokončil. Zkus ho znovu, co už je uložené, se nezdvojí."; p.hidden = false; tl.disabled = false; }
+    } catch (e) { chybaVOkne(e, "Převod se nedokončil, zkus to znovu.", "Co už je uložené, se nezdvojí."); tl.disabled = false; }
   }
   async function exportuj() {
     const text = Z.export(data);
@@ -472,6 +499,7 @@
   }
 
   // ---------- Adresy a ovládání ----------
+  const vychoziAuto = () => (data.vozidla.find((v) => v.aktivni) || data.vozidla[0])?.id ?? null;
   function vyberAuto(id) { S.autoId = id; S.sloupec = null; S.rok = null; S.limit = 60; S.kat = ""; S.hledat = ""; pamet.pis("auto", id); }
   function trasa() {
     const h = location.hash.slice(1), [druh, ...zbytek] = h.split("-"), id = zbytek.join("-");
@@ -491,7 +519,8 @@
   const akce = {
     zavri, "zavri-prevod": () => { okno.close(); prevody = null; },
     zahodit() { smazRozepsane(); otevriOkno(F.druh, F.z.id); },
-    smazat: smaz, export: exportuj, prevest,
+    smazat: smaz, export: exportuj, prevest, znovu: () => location.reload(),
+    odhlasit() { pamet.pis("rozepsane", {}); window.RodinaAuth.odhlasit(); },
     auto(b) { vyberAuto(b.dataset.id); zavri(); kresli(); },
     druh(b) { S.druh = b.dataset.k; S.limit = 60; kresli(); }, rok(b) { S.rok = b.dataset.k === "vse" ? "vse" : +b.dataset.k; S.sloupec = null; kresli(); },
     dalsi() { S.limit += 100; $("#vypis").innerHTML = vypis(); },
@@ -500,9 +529,9 @@
       b.parentNode.querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-pressed", j === S.sloupec)); b.closest(".karta").querySelector(".detail-sloupce").textContent = S.sloupec === null ? NAPOVEDA_GRAFU : S.sloupceData[i].popis;
     },
     async oprav(b) {
-      const id = b.dataset.id, neplna = b.dataset.druh === "neplna", zmen = (ano) => uprav("tankovani", { ...data.tankovani.find((t) => t.id === id), ...(neplna ? { plna: !ano } : { vynechane: ano }) }); b.disabled = true;
-      try { await zmen(true); kresli(); zprava(neplna ? "Označeno jako neúplná nádrž." : "Úsek se už nepočítá.", "Vrátit zpět", async () => { try { await zmen(false); kresli(); } catch (e) { console.error(e); zprava("Vrácení se nepovedlo."); } }); }
-      catch (e) { console.error(e); b.disabled = false; zprava("Uložení se nepovedlo, zkus to znovu."); }
+      const id = b.dataset.id, neplna = b.dataset.druh === "neplna", zmen = (ano) => uprav("tankovani", { id, ...(neplna ? { plna: !ano } : { vynechane: ano }) }); b.disabled = true;
+      try { await zmen(true); kresli(); zprava(neplna ? "Označeno jako neúplná nádrž." : "Úsek se už nepočítá.", "Vrátit zpět", async () => { try { await zmen(false); kresli(); } catch (e) { zpravaChyba(e, "Vrácení se nepovedlo."); } }); }
+      catch (e) { b.disabled = false; zpravaChyba(e, "Uložení se nepovedlo, zkus to znovu."); }
     },
   };
 
@@ -533,14 +562,32 @@
   });
   addEventListener("hashchange", trasa);
 
+  // Zapisuje víc lidí: po návratu k otevřené aplikaci se načte, co mezitím přibylo
+  let nacteno = 0;
+  document.addEventListener("visibilitychange", async () => {
+    if (DEMO || !data || document.visibilityState !== "visible" || okno.open || Date.now() - nacteno < 60000) return;
+    const zmen = S.zmen;
+    try {
+      const nova = await uloziste.nacti(); if (okno.open || zmen !== S.zmen) return;
+      data = nova; nacteno = Date.now(); if (!auto()) vyberAuto(vychoziAuto()); kresli();
+    } catch (e) { zpravaChyba(e, "Novější záznamy se nepodařilo načíst."); }
+  });
+
+  // Vrátí úložiště, nebo null, když se místo aplikace ukázalo něco jiného (hláška, přesměrování na přihlášení)
+  async function pripoj() {
+    if (DEMO) return window.Uloziste.pamet(window.demoData(dnes()));
+    if (!navigator.onLine) { potiz("Jsi bez připojení", "Car-log potřebuje internet. Jakmile se připojíš, načte se sám."); addEventListener("online", () => location.reload(), { once: true }); return null; }
+    if (!window.RodinaAuth || !window.RodinaAuth.nastaveno) { potiz("Přihlášení se nenačetlo", "Zkus to znovu, nebo aplikaci otevři z Rozcestníku."); return null; }
+    const s = await window.RodinaAuth.vyzadujPrihlaseni();
+    return s && window.Uloziste.databaze(window.RodinaAuth.client, s.jmeno);
+  }
+  const potiz = (nadpis, text) => ($("#obsah").innerHTML = karta(nadpis, `<p>${text}</p><p><button type="button" class="btn hlavni-btn" data-akce="znovu">Zkusit znovu</button></p>`, "", "uzka"));
+
   async function start() {
-    if (!DEMO) {
-      $("#hlavicka").innerHTML = `<div class="sirka"><div class="horni"><a class="domu" href="/rozcestnik/">${ik("zpet", 20)}Rozcestník</a></div><div class="auto"><h1>Car-log</h1></div></div>`;
-      $("#obsah").innerHTML = karta("Zatím jen ukázka", `<p>Ukládání do rodinné databáze ještě není zapojené.</p><p><a class="btn hlavni-btn" href="?demo">Otevřít ukázku</a></p>`); return;
-    }
-    try { uloziste = window.Uloziste.pamet(window.demoData(dnes())); data = await uloziste.nacti(); }
-    catch (e) { console.error(e); $("#obsah").innerHTML = karta("Nepodařilo se načíst data", `<p>Zkontroluj připojení a zkus to znovu.</p><p><button class="btn" onclick="location.reload()">Zkusit znovu</button></p>`); return; }
-    const ulozene = pamet.cti("auto"); S.autoId = data.vozidla.some((v) => v.id === ulozene) ? ulozene : data.vozidla.find((v) => v.aktivni)?.id || data.vozidla[0].id;
+    $("#hlavicka").innerHTML = hlavickaBezAuta();
+    try { uloziste = await pripoj(); if (!uloziste) return; data = await uloziste.nacti(); nacteno = Date.now(); }
+    catch (e) { console.error(e); potiz("Nepodařilo se načíst data", proc(e, "Zkontroluj připojení a zkus to znovu.")); return; }
+    const ulozene = pamet.cti("auto"); S.autoId = data.vozidla.some((v) => v.id === ulozene) ? ulozene : vychoziAuto();
     const h = location.hash.slice(1); if (OBRAZOVKY[h]) S.obrazovka = h;
     kresli(); trasa();
   }

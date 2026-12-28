@@ -17,4 +17,9 @@
 - 28. 12. 2026 – V Supabase založeny tabulky `auto_*` s oprávněními a výchozími kategoriemi
   (`docs/supabase.sql`). Test oprávnění prošel na zkušební i skutečné databázi, tabulky aut
   a záznamů jsou zatím prázdné.
-- **Další krok:** databázová podoba `uloziste.js` a přihlášení přes `auth.js`, pak import historie.
+- 28. 12. 2026 – Aplikace napojená na databázi (`uloziste.js`) a společné přihlášení. Nový záznam dostává
+  číslo už v prohlížeči, takže opakované uložení po výpadku nic nezdvojí. Vyzkoušeno proti místnímu Postgresu
+  a PostgRESTu (`tests/test-databaze.js`), na skutečném Supabase s přihlášením až po zveřejnění.
+- Známá věc mimo tento repozitář: když při startu vypadne signál, `rozcestnik/auth.js` ukáže „Nemáte přístup“
+  místo „nejde se připojit“. Týká se všech rodinných webů.
+- **Další krok:** zveřejnění (GitHub Pages), dlaždice na Rozcestníku, karta v Dokumentaci, pak import historie.

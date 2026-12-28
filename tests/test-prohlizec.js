@@ -39,7 +39,7 @@ const server = http.createServer((q, r) => {
       await p.fill("#mnozstvi", "37"); await p.fill("#cena", "3690"); assert.match(await text(p, "#varovani"), /obvykle/);
     });
     test("výpadek při ukládání nic nezahodí a rozepsané přežije znovunačtení", async (p) => {
-      await p.route("**/uloziste.js*", async (r) => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(KOREN, "uloziste.js"), "utf8") + ";{const p=Uloziste.pamet;Uloziste.pamet=(d)=>{const u=p(d),uloz=u.uloz;u.uloz=async(...a)=>{if(!window.jde)throw new Error('výpadek');return uloz(...a)};return u}}" }));
+      await p.route("**/uloziste.js*", async (r) => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(KOREN, "uloziste.js"), "utf8") + ";{const p=Uloziste.pamet;Uloziste.pamet=(d)=>{const u=p(d),uloz=u.pridej;u.pridej=async(...a)=>{if(!window.jde)throw new Error('výpadek');return uloz(...a)};return u}}" }));
       await p.reload(); await p.waitForSelector(".karta"); await okno(p, ".vlevo a[href='#tankovani']"); await p.fill("#km", "49120"); await p.fill("#mnozstvi", "37"); await p.fill("#cena", "36,9"); await p.click("button[type=submit]");
       assert.match(await text(p, "#chyba-ulozeni"), /zkus to znovu/); assert.equal(await p.inputValue("#km"), "49120");
       await p.reload(); await p.waitForSelector("dialog[open]"); assert.equal(await p.inputValue("#mnozstvi"), "37"); assert.ok(await p.locator("#rozepsane").isVisible());
@@ -88,7 +88,7 @@ const server = http.createServer((q, r) => {
     });
     test("export", async (p) => { await p.evaluate(() => (location.hash = "#nastaveni")); const [d] = await Promise.all([p.waitForEvent("download"), p.click("[data-akce=export]")]); const t = fs.readFileSync(await d.path(), "utf8"); assert.match(d.suggestedFilename(), /^car-log-.*\.csv$/); assert.ok(t.split("\r\n").length > 60); });
     test("neznámá adresa skončí na přehledu, Rozcestník má odkaz", async (p) => { await p.goto(URL_ + "?demo#tankovani-neexistuje"); await p.reload(); await p.waitForSelector(".hlavni"); assert.match(p.url(), /#prehled$/); assert.equal(await p.getAttribute(".domu", "href"), "/rozcestnik/"); });
-    test("bez ?demo se žádná data neukážou", async (p) => { await p.goto(URL_); await p.waitForSelector(".karta"); assert.match(await text(p, "main"), /Zatím jen ukázka/); });
+    test("bez ?demo se žádná data neukážou", async (p) => { await p.goto(URL_); await p.waitForSelector(".karta"); assert.match(await text(p, "main"), /Přihlášení se nenačetlo/); });
     test("nic nepřetéká do strany", async (p) => { for (const o of ["prehled", "zaznamy", "statistiky", "pripominky", "nastaveni"]) { await p.evaluate((x) => (location.hash = x), "#" + o); await p.waitForTimeout(50); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), o); assert.doesNotMatch(await text(p, "body"), /null|undefined|NaN/); } });
   }
   await Promise.all(Array.from({ length: 5 }, async () => { while (fronta.length) await fronta.shift()(); }));                 // pět oken najednou
