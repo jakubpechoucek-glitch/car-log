@@ -26,5 +26,7 @@
   jsou připravené v repozitáři `rozcestnik`, větev `vyvoj/dlazdice-car-log`.
 - 28. 12. 2026 – Rozhodnuto: GitHub Pages z větve `main`, protože společné přihlášení funguje jen
   na stejné adrese jako Rozcestník. Aplikace převedena do `main`.
-- **Další krok:** zapnout GitHub Pages v nastavení repozitáře (Settings → Pages, větev `main`, složka `/ (root)`),
-  ověřit adresu, dát na Rozcestník dlaždici s odkazem a nahrát historii.
+- 28. 12. 2026 – Zveřejněno na <https://jakubpechoucek-glitch.github.io/car-log/>, dlaždice na Rozcestníku
+  a karta v Dokumentaci vedou na aplikaci. Živá ukázka a přesměrování nepřihlášeného ověřeny.
+- **Další krok:** vyzkoušet přihlášení skutečným účtem na telefonu, pak nahrát historii (obě zálohy
+  jednoho auta najednou) a projít záznamy k ověření.
