@@ -82,7 +82,7 @@ s pravidly přístupu v databázi.
 | # | Otázka | Rozhodnutí |
 |---|---|---|
 | 1 | Kdo záznamy vidí a zapisuje? | Celá rodina společně, u záznamu je vidět, kdo ho zadal. |
-| 2 | Existuje historie k importu? | Převede se, pokud existuje. Import se připraví podle skutečného souboru CSV (čeká na dodání). |
+| 2 | Existuje historie k importu? | Převede se ze zálohy CSV, její formát je ověřený (viz datový model). |
 | 3 | Jedna měna, nebo víc? | Víc měn, souhrny v Kč. Kurz se uloží k záznamu a jde přepsat. |
 | 4 | Je potřeba auto na dvě paliva? | V první verzi jedno palivo na auto (i elektřina v kWh). Databáze bude na druhé připravená. |
 | 5 | Mají být trasy přes GPS? | Vynechat. Případně později ruční kniha jízd (odkud, kam, km, účel). |

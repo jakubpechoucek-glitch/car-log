@@ -93,5 +93,23 @@ zatím zapíše ručně. Automatické doplnění se dořeší, pokud bude potře
 ## Import
 
 Zdrojový soubor zůstane jen lokálně ve složce `import/`, která je v `.gitignore`.
-Přesný formát exportu nemám ověřený, převod se napíše až podle skutečného souboru.
 Po importu se porovná počet záznamů, součet litrů, součet částek a poslední stav km.
+
+Formát ověřený na skutečné záloze: jeden soubor CSV na vozidlo, uvnitř čtyři oddíly
+uvozené řádkem `## …`, každý s vlastní hlavičkou.
+
+| Oddíl | Co se převezme | Kam |
+|---|---|---|
+| `Vehicle` | název, jednotky, typ paliva, aktivní | `auto_vozidla` |
+| `Log` | datum, km, litry, plná nádrž, celková cena, chybějící předchozí tankování, číslo záznamu | `auto_tankovani` |
+| `CostCategories` | název | `auto_kategorie` |
+| `Costs` | název, datum, km, kategorie, částka, číslo záznamu | `auto_naklady` |
+
+- `Price` je celková cena, cena za litr je `VolumePrice` (neukládá se, dopočítá se).
+- Číslo záznamu (`UniqueId`) je jedinečné jen v rámci oddílu, do `externi_id` proto patří
+  i vozidlo a druh záznamu.
+- Km `0` u nákladu a datum připomínky `2011-01-01` znamenají „nevyplněno“.
+- Spotřeba uložená v záloze slouží jen ke kontrole. Výpočet popsaný výše dává
+  u všech 49 porovnatelných záznamů stejný výsledek.
+- Úsek s nápadně nízkou spotřebou a dlouhou vzdáleností nejspíš znamená zapomenuté
+  tankování. Import takové úseky vypíše k potvrzení, sám je nemění.
