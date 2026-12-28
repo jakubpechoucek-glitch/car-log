@@ -22,4 +22,8 @@
   a PostgRESTu (`tests/test-databaze.js`), na skutečném Supabase s přihlášením až po zveřejnění.
 - Známá věc mimo tento repozitář: když při startu vypadne signál, `rozcestnik/auth.js` ukáže „Nemáte přístup“
   místo „nejde se připojit“. Týká se všech rodinných webů.
-- **Další krok:** zveřejnění (GitHub Pages), dlaždice na Rozcestníku, karta v Dokumentaci, pak import historie.
+- 28. 12. 2026 – Rozhodnuto aplikaci zatím nezveřejňovat. Dlaždice „Připravuje se“ a karta v Dokumentaci
+  jsou připravené v repozitáři `rozcestnik`, větev `vyvoj/dlazdice-car-log`.
+- **Čeká na rozhodnutí:** kde a kdy aplikace poběží. Doporučení: GitHub Pages, protože společné přihlášení
+  funguje jen na stejné adrese jako Rozcestník.
+- **Další krok:** po rozhodnutí o hostingu zveřejnění, odkaz na dlaždici a import historie.
