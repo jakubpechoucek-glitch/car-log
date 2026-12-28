@@ -3,7 +3,7 @@
 Rodinná webová aplikace na sledování provozu auta: tankování a spotřeba,
 servis a ostatní náklady, připomínky termínů.
 
-Stav: hotová ukázka se smyšlenými daty (`index.html?demo`), databáze zatím není zapojená.
+Stav: hotová ukázka se smyšlenými daty (`index.html?demo`). Tabulky v databázi existují, aplikace na ně zatím není napojená.
 
 | Soubor | K čemu je |
 |---|---|

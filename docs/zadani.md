@@ -93,7 +93,8 @@ s pravidly přístupu v databázi.
 1. ~~Odsouhlasit otázky výše.~~ Hotovo 28. 12. 2026.
 2. ~~Návrh vzhledu: Přehled a formulář tankování, mobil i počítač.~~ Schváleno 28. 12. 2026.
 3. ~~Výpočty s testy, aplikace v režimu `?demo`.~~ Hotovo 28. 12. 2026.
-4. Tabulky a oprávnění v Supabase, test přístupu člena a nečlena.
+4. ~~Tabulky a oprávnění v Supabase, test přístupu člena a nečlena.~~ Hotovo 28. 12. 2026.
+   Zbývá napojit na ně aplikaci (`uloziste.js`, přihlášení).
 5. Import historie, kontrola proti původním číslům.
 6. Nasazení, dlaždice na Rozcestníku, karta v Dokumentaci, kontrola odkazů oběma směry.
 

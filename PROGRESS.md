@@ -14,5 +14,7 @@
   spotřeba sedí u všech porovnatelných záznamů. Starší záloha obsahuje pár záznamů, které v nové
   chybí, proto se převádějí obě dohromady.
 - Bez `?demo` aplikace zatím jen řekne, že databáze není zapojená.
-- **Další krok:** krok 4 v `docs/zadani.md`: tabulky a oprávnění v Supabase, databázová podoba
-  `uloziste.js`, přihlášení přes `auth.js`.
+- 28. 12. 2026 – V Supabase založeny tabulky `auto_*` s oprávněními a výchozími kategoriemi
+  (`docs/supabase.sql`). Test oprávnění prošel na zkušební i skutečné databázi, tabulky aut
+  a záznamů jsou zatím prázdné.
+- **Další krok:** databázová podoba `uloziste.js` a přihlášení přes `auth.js`, pak import historie.

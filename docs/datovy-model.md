@@ -1,7 +1,8 @@
 # Datový model a výpočty
 
-Návrh, v databázi zatím nic nevzniklo. Tabulky budou ve stávajícím rodinném
-Supabase projektu s předponou `auto_`. Vychází z rozhodnutí v [`zadani.md`](zadani.md).
+Tabulky jsou ve stávajícím rodinném Supabase projektu s předponou `auto_`, založila je
+migrace `carlog_tabulky`, její přesné znění je v [`supabase.sql`](supabase.sql).
+Vychází z rozhodnutí v [`zadani.md`](zadani.md).
 
 ## Tabulky
 
@@ -13,7 +14,7 @@ Všechny mají `id uuid` (klíč) a `vytvoreno timestamptz`.
 |---|---|---|
 | `nazev` | text | |
 | `spz` | text, null | nepovinné, jen v databázi |
-| `palivo` | text | `benzin` / `nafta` / `lpg` / `cng` / `elektro` |
+| `palivo` | text | `benzin` / `nafta` / `e85` / `lpg` / `cng` / `elektro` |
 | `palivo2` | text, null | připraveno na druhé palivo |
 | `objem_nadrze` | numeric, null | l, kg nebo kWh podle paliva; slouží ke kontrole překlepů |
 | `pocatecni_km` | integer | stav při založení |
@@ -56,14 +57,17 @@ Všechny mají `id uuid` (klíč) a `vytvoreno timestamptz`.
 | `termin_km` | integer, null | |
 | `opakovat_mesicu`, `opakovat_km` | integer, null | po „Hotovo“ se termín posune |
 | `predstih_dni`, `predstih_km` | integer | výchozí 30 dní a 1 000 km |
-| `hotovo` | date, null | u jednorázových |
+| `hotovo` | boolean | splněná jednorázová připomínka |
 
 ## Oprávnění (Row Level Security)
 
 - Na všech tabulkách zapnuté. Číst a zapisovat smí jen přihlášený člen rodiny
   (`je_clen()`, stejně jako u ostatních rodinných aplikací).
-- Kdo záznam zadal, zapisuje databáze, z prohlížeče to nejde podvrhnout.
+- Nepřihlášený nemá k tabulkám žádná práva.
+- Kdo záznam zadal, zapisuje databáze, z prohlížeče to nejde podvrhnout a pozdější úprava to nezmění.
 - Vozidlo se záznamy nejde smazat, jen archivovat.
+- Použitá kategorie nejde smazat, dvě stejného názvu nejdou založit.
+- Test: `tests/test-opravneni.sql` (člen, cizí účet, nepřihlášený, nesmyslné hodnoty). Po sobě vše vrátí zpět.
 - Indexy na `vozidlo_id` + `datum` u tankování a nákladů, na `kategorie_id` u nákladů.
 
 ## Výpočty (`vypocty.js`)
